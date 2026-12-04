@@ -1,18 +1,20 @@
 package org.libmansys.model;
 
-import java.util.*;
+import java.util.Date;
 
 public class Book extends Item {
     private String author;
     private String isbn;
-    private Date year;
-    private String genre;
+
     public Book(String itemName, int itemID, double itemCost, String author, String isbn, Date year, String genre) {
-        super(itemName, itemID, itemCost);
+        super(itemName, itemID, itemCost, year, genre);
         this.author = author;
         this.isbn = isbn;
-        this.year = year;
-        this.genre = genre;
+    }
+
+    @Override
+    public String getMaker() {
+        return author;
     }
 
     public String getAuthor() {
@@ -29,21 +31,5 @@ public class Book extends Item {
 
     public void setIsbn(String isbn) {
         this.isbn = isbn;
-    }
-
-    public Date getYear() {
-        return year;
-    }
-
-    public void setYear(Date year) {
-        this.year = year;
-    }
-
-    public String getGenre() {
-        return genre;
-    }
-
-    public void setGenre(String genre) {
-        this.genre = genre;
     }
 }

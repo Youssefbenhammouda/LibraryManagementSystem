@@ -4,13 +4,15 @@ import java.util.Date;
 
 public class DVD extends Item {
     private String director;
-    private Date year;
-    private String genre;
+
     public DVD(String itemName, int itemID, double itemCost, String director, Date year, String genre) {
-        super(itemName, itemID, itemCost);
+        super(itemName, itemID, itemCost, year, genre);
         this.director = director;
-        this.year = year;
-        this.genre = genre;
+    }
+
+    @Override
+    public String getMaker() {
+        return director;
     }
 
     public String getArtist() {
@@ -19,21 +21,5 @@ public class DVD extends Item {
 
     public void setArtist(String artist) {
         this.director = artist;
-    }
-
-    public Date getYear() {
-        return year;
-    }
-
-    public void setYear(Date year) {
-        this.year = year;
-    }
-
-    public String getGenre() {
-        return genre;
-    }
-
-    public void setGenre(String genre) {
-        this.genre = genre;
     }
 }
