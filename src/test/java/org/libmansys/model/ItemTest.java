@@ -1,4 +1,4 @@
-package org.libmansys.Items;
+package org.libmansys.model;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

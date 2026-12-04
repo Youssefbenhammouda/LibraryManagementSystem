@@ -1,6 +1,6 @@
-package org.libmansys.Internals;
+package org.libmansys.dao;
 
-import org.libmansys.Items.Item;
+import org.libmansys.model.Item;
 
 import java.util.ArrayList;
 

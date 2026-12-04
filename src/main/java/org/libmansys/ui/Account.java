@@ -1,4 +1,4 @@
-package org.libmansys.Menu.Login;
+package org.libmansys.ui;
 
 public class Account {
     private String username;

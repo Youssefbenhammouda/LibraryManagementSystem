@@ -1,12 +1,12 @@
-package org.libmansys.Menu;
+package org.libmansys.ui;
 
-import org.libmansys.Internals.*;
+import org.libmansys.dao.*;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-import org.libmansys.Items.*;
+import org.libmansys.model.*;
 public class LibraryMenu extends JFrame implements ActionListener {
     private static BookDAO bookdao = new BookDAO();
     private static CDDAO cddao = new CDDAO();

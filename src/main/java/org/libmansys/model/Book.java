@@ -1,4 +1,4 @@
-package org.libmansys.Items;
+package org.libmansys.model;
 
 import java.util.*;
 

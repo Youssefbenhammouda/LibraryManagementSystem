@@ -1,4 +1,4 @@
-package org.libmansys.Internals;
+package org.libmansys.dao;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
