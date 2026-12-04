@@ -1,7 +1,7 @@
-package org.libmansys.Internals;
+package org.libmansys.dao;
 
-import org.libmansys.Items.Book;
-import org.libmansys.Items.Item;
+import org.libmansys.model.Book;
+import org.libmansys.model.Item;
 
 import javax.swing.*;
 import java.sql.*;

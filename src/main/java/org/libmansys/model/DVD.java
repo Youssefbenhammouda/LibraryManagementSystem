@@ -1,24 +1,24 @@
-package org.libmansys.Items;
+package org.libmansys.model;
 
-import java.util.*;
+import java.util.Date;
 
-public class CD extends Item {
-    private String artist;
+public class DVD extends Item {
+    private String director;
     private Date year;
     private String genre;
-    public CD(String itemName, int itemID, double itemCost, String artist, Date year, String genre) {
+    public DVD(String itemName, int itemID, double itemCost, String director, Date year, String genre) {
         super(itemName, itemID, itemCost);
-        this.artist = artist;
+        this.director = director;
         this.year = year;
         this.genre = genre;
     }
 
     public String getArtist() {
-        return artist;
+        return director;
     }
 
     public void setArtist(String artist) {
-        this.artist = artist;
+        this.director = artist;
     }
 
     public Date getYear() {

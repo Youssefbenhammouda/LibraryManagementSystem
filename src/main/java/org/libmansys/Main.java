@@ -1,6 +1,6 @@
 package org.libmansys;
 
-import org.libmansys.Menu.Login.LoginMenu;
+import org.libmansys.ui.LoginMenu;
 
 public class Main {
     public static void main(String[] args) {

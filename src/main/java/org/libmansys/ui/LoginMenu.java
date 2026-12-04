@@ -1,6 +1,4 @@
-package org.libmansys.Menu.Login;
-
-import org.libmansys.Menu.LibraryMenu;
+package org.libmansys.ui;
 
 import javax.swing.*;
 

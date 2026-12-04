@@ -1,6 +1,6 @@
-package org.libmansys.Internals;
+package org.libmansys.dao;
 
-import org.libmansys.Items.Item;
+import org.libmansys.model.Item;
 
 public interface WriteCommands {
     void changeItemName(Item item);
