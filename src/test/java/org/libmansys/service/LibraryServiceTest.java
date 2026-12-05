@@ -141,4 +141,67 @@ class LibraryServiceTest {
         return Date.from(LocalDate.of(y, 1, 1).atStartOfDay(ZoneOffset.UTC).toInstant());
     }
 
+    @Test
+    void renameChangesTheNameOfTheItem() {
+        books.create(newBook(1, "Dune", "Herbert"));
+
+        assertTrue(service.rename(ItemType.BOOK, 1, "Emma"));
+        assertEquals("Emma", service.byId(ItemType.BOOK, 1).orElseThrow().getItemName());
+    }
+
+    @Test
+    void renameUnknownIdReturnsFalse() {
+        assertFalse(service.rename(ItemType.BOOK, 999, "Emma"));
+    }
+
+    @Test
+    void deleteRemovesTheItem() {
+        books.create(newBook(1, "Dune", "Herbert"));
+
+        assertTrue(service.delete(ItemType.BOOK, 1));
+        assertTrue(service.byId(ItemType.BOOK, 1).isEmpty());
+    }
+
+    @Test
+    void deleteUnknownIdReturnsFalse() {
+        assertFalse(service.delete(ItemType.BOOK, 999));
+    }
+
+    @Test
+    void rentTwiceReturnsFalseTheSecondTime() {
+        books.create(newBook(1, "Dune", "Herbert"));
+
+        assertTrue(service.rent(ItemType.BOOK, 1, "Amina"));
+        assertFalse(service.rent(ItemType.BOOK, 1, "Youssef"));
+    }
+
+    @Test
+    void rentUnknownIdReturnsFalse() {
+        assertFalse(service.rent(ItemType.BOOK, 999, "Amina"));
+    }
+
+    @Test
+    void restockMakesTheItemAvailableAgain() {
+        books.create(newBook(1, "Dune", "Herbert"));
+        service.rent(ItemType.BOOK, 1, "Amina");
+
+        assertTrue(service.restock(ItemType.BOOK, 1));
+        assertFalse(service.isRented(ItemType.BOOK, 1));
+    }
+
+    @Test
+    void restockAnItemThatWasNotRentedReturnsFalse() {
+        books.create(newBook(1, "Dune", "Herbert"));
+
+        assertFalse(service.restock(ItemType.BOOK, 1));
+    }
+
+    @Test
+    void createCdAddsItToTheCdRepository() {
+        service.createCd(newCd(1, "Thriller"));
+
+        assertEquals(1, service.count(ItemType.CD));
+        assertEquals(0, service.count(ItemType.BOOK));
+    }
+
 }

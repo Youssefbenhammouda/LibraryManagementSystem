@@ -3,14 +3,12 @@ package org.libmansys.service;
 import org.libmansys.dao.ItemRepository;
 import org.libmansys.model.Item;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 /** Test double: keeps the items in a list instead of a database. */
 class InMemoryItemRepository<T extends Item> implements ItemRepository<T> {
     private final List<T> items = new ArrayList<>();
+    private final Set<Integer> rented = new HashSet<>();
 
     @Override
     public List<T> findAll() {
@@ -37,11 +35,11 @@ class InMemoryItemRepository<T extends Item> implements ItemRepository<T> {
         items.add(item);
     }
 
-    // The methods below are not needed yet, they are filled in with the write operations.
-
     @Override
     public boolean updateName(int id, String name) {
-        throw new UnsupportedOperationException();
+        Optional<T> item = findById(id);
+        item.ifPresent(i -> i.setItemName(name));
+        return item.isPresent();
     }
 
     @Override
@@ -71,21 +69,22 @@ class InMemoryItemRepository<T extends Item> implements ItemRepository<T> {
 
     @Override
     public boolean deleteById(int id) {
-        throw new UnsupportedOperationException();
+        rented.remove(id);
+        return items.removeIf(i -> i.getItemID() == id);
     }
 
     @Override
     public boolean isRented(int id) {
-        throw new UnsupportedOperationException();
+        return rented.contains(id);
     }
 
     @Override
     public boolean rent(int id, String renter) {
-        throw new UnsupportedOperationException();
+        return findById(id).isPresent() && rented.add(id);
     }
 
     @Override
     public boolean restock(int id) {
-        throw new UnsupportedOperationException();
+        return rented.remove(id);
     }
 }

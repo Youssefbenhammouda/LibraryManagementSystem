@@ -14,8 +14,14 @@ public class LibraryService {
     private final Map<ItemType, ItemRepository<? extends Item>> repositories = new EnumMap<>(ItemType.class);
     private static final Comparator<Item> BY_YEAR = Comparator.comparing(Item::getYear);
     private final Random random = new Random();
+    private final ItemRepository<Book> books;
+    private final ItemRepository<CD> cds;
+    private final ItemRepository<DVD> dvds;
 
     public LibraryService(ItemRepository<Book> books, ItemRepository<CD> cds, ItemRepository<DVD> dvds) {
+        this.books = books;
+        this.cds = cds;
+        this.dvds = dvds;
         repositories.put(ItemType.BOOK, books);
         repositories.put(ItemType.CD, cds);
         repositories.put(ItemType.DVD, dvds);
@@ -64,5 +70,58 @@ public class LibraryService {
 
     public Optional<? extends Item> latest(ItemType type) {
         return repo(type).findAll().stream().max(BY_YEAR);
+    }
+
+    public boolean rename(ItemType type, int id, String name) {
+        return repo(type).updateName(id, name);
+    }
+
+    public boolean changeId(ItemType type, int id, int newId) {
+        return repo(type).updateId(id, newId);
+    }
+
+    public boolean changePrice(ItemType type, int id, double price) {
+        return repo(type).updatePrice(id, price);
+    }
+
+    public boolean changeGenre(ItemType type, int id, String genre) {
+        return repo(type).updateGenre(id, genre);
+    }
+
+    public boolean changeYear(ItemType type, int id, Date year) {
+        return repo(type).updateYear(id, year);
+    }
+
+    public boolean changeMaker(ItemType type, int id, String maker) {
+        return repo(type).updateMaker(id, maker);
+    }
+
+    public boolean delete(ItemType type, int id) {
+        return repo(type).deleteById(id);
+    }
+
+    public boolean rent(ItemType type, int id, String renter) {
+        return repo(type).rent(id, renter);
+    }
+
+    public boolean restock(ItemType type, int id) {
+        return repo(type).restock(id);
+    }
+
+    public boolean isRented(ItemType type, int id) {
+        return repo(type).isRented(id);
+    }
+
+    /** Typed create methods, so the caller never needs an unchecked cast. */
+    public void createBook(Book book) {
+        books.create(book);
+    }
+
+    public void createCd(CD cd) {
+        cds.create(cd);
+    }
+
+    public void createDvd(DVD dvd) {
+        dvds.create(dvd);
     }
 }
