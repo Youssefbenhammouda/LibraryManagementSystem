@@ -10,9 +10,11 @@ import org.libmansys.model.DVD;
 import org.libmansys.model.ItemType;
 
 import java.util.Date;
+import java.time.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class LibraryServiceTest {
     private InMemoryItemRepository<Book> books;
@@ -59,11 +61,84 @@ class LibraryServiceTest {
         assertEquals(expected, service.count(type));
     }
 
+    @Test
+    void alphabeticalUsesTheRepositoryOfTheGivenType() {
+        cds.create(newCd(1, "Thriller"));
+        cds.create(newCd(2, "Bad"));
+
+        assertEquals(2, service.alphabetical(ItemType.CD).size());
+        assertTrue(service.alphabetical(ItemType.BOOK).isEmpty());
+    }
+
+    @Test
+    void alphabeticalIgnoresCase() {
+        books.create(newBook(1, "banana", "A"));
+        books.create(newBook(2, "Apple", "B"));
+        books.create(newBook(3, "cherry", "C"));
+
+        assertEquals("Apple", service.alphabetical(ItemType.BOOK).get(0).getItemName());
+        assertEquals("cherry", service.alphabetical(ItemType.BOOK).get(2).getItemName());
+    }
+
+    @Test
+    void sortedByYearAscendingPutsTheOldestFirst() {
+        books.create(newBook(1, "Dune", "Herbert", yearOf(1965)));
+        books.create(newBook(2, "Emma", "Austen", yearOf(1815)));
+
+        assertEquals(2, service.sortedByYear(ItemType.BOOK, true).get(0).getItemID());
+    }
+
+    @Test
+    void sortedByYearDescendingPutsTheNewestFirst() {
+        books.create(newBook(1, "Dune", "Herbert", yearOf(1965)));
+        books.create(newBook(2, "Emma", "Austen", yearOf(1815)));
+
+        assertEquals(1, service.sortedByYear(ItemType.BOOK, false).get(0).getItemID());
+    }
+
+    @Test
+    void randomOnEmptyTypeIsEmpty() {
+        assertTrue(service.random(ItemType.DVD).isEmpty());
+    }
+
+    @Test
+    void randomReturnsAnItemOfTheGivenType() {
+        cds.create(newCd(1, "Thriller"));
+
+        assertEquals(1, service.random(ItemType.CD).orElseThrow().getItemID());
+    }
+
+    @Test
+    void latestReturnsTheItemWithTheMostRecentYear() {
+        books.create(newBook(1, "Dune", "Herbert", yearOf(1965)));
+        books.create(newBook(2, "Emma", "Austen", yearOf(1815)));
+
+        assertEquals(1, service.latest(ItemType.BOOK).orElseThrow().getItemID());
+    }
+
+    @Test
+    void latestOnEmptyTypeIsEmpty() {
+        assertFalse(service.latest(ItemType.BOOK).isPresent());
+    }
+
     private Book newBook(int id, String name, String author) {
-        return new Book(name, id, 10.0, author, "isbn", new Date(0), "genre");
+        return newBook(id, name, author, new Date(0));
+    }
+
+    private Book newBook(int id, String name, String author, Date year) {
+        return new Book(name, id, 10.0, author, "isbn", year, "genre");
     }
 
     private CD newCd(int id, String name) {
-        return new CD(name, id, 12.5, "Michael Jackson", new Date(0), "Pop");
+        return newCd(id, name, new Date(0));
     }
+
+    private CD newCd(int id, String name, Date year) {
+        return new CD(name, id, 10.0, "artist", year, "genre");
+    }
+
+    private Date yearOf(int y) {
+        return Date.from(LocalDate.of(y, 1, 1).atStartOfDay(ZoneOffset.UTC).toInstant());
+    }
+
 }
