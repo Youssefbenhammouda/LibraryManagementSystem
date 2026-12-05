@@ -1,0 +1,5 @@
+# Copy this file to db.properties (same folder) and fill in your own values.
+# Environment variables LIBMANSYS_DB_URL, LIBMANSYS_DB_USER and LIBMANSYS_DB_PASSWORD take precedence.
+db.url=jdbc:mysql://localhost:3306/library
+db.user=root
+db.password=
