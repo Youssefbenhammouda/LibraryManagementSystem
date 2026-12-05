@@ -1,8 +1,18 @@
 package org.libmansys.ui;
 
+import java.util.Arrays;
+
 import javax.swing.*;
 
 public class LoginMenu extends JFrame {
+
+    private final Authenticator authenticator;
+    private final Runnable onSuccess;
+
+    public LoginMenu(Authenticator authenticator, Runnable onSuccess) {
+        this.authenticator = authenticator;
+        this.onSuccess = onSuccess;
+    }
 
     public void runLibraryProgram() {
         setTitle("Login");
@@ -14,18 +24,19 @@ public class LoginMenu extends JFrame {
         JButton loginButton = new JButton("Login");
 
         loginButton.addActionListener(e -> {
-            char[] passwordChars = passwordField.getPassword();
-            String password = new String(passwordChars);
-            Account account = new Account("user","root");
-                if (verifyUser(account, password)) {
-                    JOptionPane.showMessageDialog(null, "Login successful!");
-                    dispose();
-                    new LibraryMenu();
-                } else {
-                    JOptionPane.showMessageDialog(null, "Login failed. Please try again.");
-                    passwordField.setText("");
-                }
-            });
+            char[] password = passwordField.getPassword();
+            boolean ok = authenticator.authenticate(password);
+            Arrays.fill(password, '\0');
+
+            if (ok) {
+                JOptionPane.showMessageDialog(null, "Login successful!");
+                dispose();
+                onSuccess.run();
+            } else {
+                JOptionPane.showMessageDialog(null, "Login failed. Please try again.");
+                passwordField.setText("");
+            }
+        });
 
         panel.add(label);
         panel.add(passwordField);
@@ -35,12 +46,5 @@ public class LoginMenu extends JFrame {
         pack();
         setLocationRelativeTo(null);
         setVisible(true);
-    }
-
-    public boolean verifyUser(Account account, String password) {
-        for (int i = 0; i < 5; i++) {
-            if (password.equals(account.getPassword())) return true;
-        }
-        return false;
     }
 }
