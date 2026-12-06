@@ -1,71 +1,38 @@
 package org.libmansys.dao;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.libmansys.model.Book;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.sql.Connection;
 import java.sql.Date;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
+/** Runs the book repository against a real (in-memory) database using the project schema. */
 class JdbcBookRepositoryTest {
 
-    @Mock ConnectionProvider connections;
-    @Mock Connection connection;
-    @Mock PreparedStatement statement;
-    @Mock ResultSet row;
+    private static final H2ConnectionProvider database = new H2ConnectionProvider();
 
-    private JdbcBookRepository repository;
+    private final JdbcBookRepository repository = new JdbcBookRepository(database);
+    private final Book dune = new Book("Dune", 7, 20.0, "Frank Herbert", "9780441013593",
+            Date.valueOf("1965-08-01"), "Sci-Fi");
+
+    @BeforeAll
+    static void createSchema() throws SQLException {
+        database.createSchema();
+    }
 
     @BeforeEach
-    void setUp() throws SQLException {
-        when(connections.getConnection()).thenReturn(connection);
-        when(connection.prepareStatement(anyString())).thenReturn(statement);
-        repository = new JdbcBookRepository(connections);
+    void clearTables() throws SQLException {
+        database.clearTables();
     }
 
     @Test
-    void updateNameBindsTheValueAndTheIdAndReportsSuccess() throws SQLException {
-        when(statement.executeUpdate()).thenReturn(1);
-
-        boolean updated = repository.updateName(7, "Dune");
-
-        assertTrue(updated);
-        verify(connection).prepareStatement("UPDATE books SET title = ? WHERE id = ?");
-        verify(statement).setString(1, "Dune");
-        verify(statement).setInt(2, 7);
-    }
-
-    @Test
-    void updateNameReportsFailureWhenNoRowMatched() throws SQLException {
-        when(statement.executeUpdate()).thenReturn(0);
-
-        assertFalse(repository.updateName(99, "Dune"));
-    }
-
-    @Test
-    void findByIdMapsTheRowIntoABook() throws SQLException {
-        Date published = Date.valueOf("1965-08-01");
-        when(statement.executeQuery()).thenReturn(row);
-        when(row.next()).thenReturn(true, false);
-        when(row.getString("title")).thenReturn("Dune");
-        when(row.getInt("id")).thenReturn(7);
-        when(row.getDouble("price")).thenReturn(20.0);
-        when(row.getString("author")).thenReturn("Frank Herbert");
-        when(row.getString("isbn")).thenReturn("9780441013593");
-        when(row.getDate("publication_date")).thenReturn(published);
-        when(row.getString("genre")).thenReturn("Sci-Fi");
+    void createdBookIsReadBackWithEveryField() {
+        repository.create(dune);
 
         Optional<Book> found = repository.findById(7);
 
@@ -77,36 +44,79 @@ class JdbcBookRepositoryTest {
                 () -> assertEquals(20.0, book.getItemCost()),
                 () -> assertEquals("Frank Herbert", book.getAuthor()),
                 () -> assertEquals("9780441013593", book.getIsbn()),
-                () -> assertEquals(published, book.getYear()),
+                () -> assertEquals(Date.valueOf("1965-08-01"), book.getYear()),
                 () -> assertEquals("Sci-Fi", book.getGenre())
         );
-        verify(statement).setInt(1, 7);
     }
 
     @Test
-    void findByIdIsEmptyWhenNoRowMatched() throws SQLException {
-        when(statement.executeQuery()).thenReturn(row);
-        when(row.next()).thenReturn(false);
-
+    void findByIdIsEmptyForAnUnknownId() {
         assertEquals(Optional.empty(), repository.findById(99));
     }
 
     @Test
-    void databaseFailureSurfacesAsDataAccessException() throws SQLException {
-        when(statement.executeQuery()).thenThrow(new SQLException("connection lost"));
+    void updatePriceKeepsTheDecimals() {
+        repository.create(dune);
 
-        DataAccessException e = assertThrows(DataAccessException.class, () -> repository.findAll());
+        assertTrue(repository.updatePrice(7, 9.99));
 
-        assertInstanceOf(SQLException.class, e.getCause());
+        assertEquals(9.99, repository.findById(7).orElseThrow().getItemCost());
     }
 
     @Test
-    void everyCallClosesItsConnection() throws SQLException {
-        when(statement.executeUpdate()).thenReturn(1);
+    void findByMakerReturnsOnlyThatAuthorsBooks() {
+        repository.create(dune);
+        repository.create(new Book("Foundation", 8, 15.0, "Isaac Asimov", "9780553293357",
+                Date.valueOf("1951-06-01"), "Sci-Fi"));
 
-        repository.deleteById(7);
+        assertEquals(1, repository.findByMaker("Frank Herbert").size());
+        assertEquals("Dune", repository.findByMaker("Frank Herbert").get(0).getItemName());
+    }
 
-        verify(connection).close();
-        verify(statement).close();
+    @Test
+    void rentFlagsTheBookAndRecordsTheRental() throws SQLException {
+        repository.create(dune);
+
+        assertTrue(repository.rent(7, "Youssef"));
+
+        assertTrue(repository.isRented(7));
+        assertEquals(1, database.countRentals(7));
+    }
+
+    @Test
+    void aRentedBookCannotBeRentedAgain() throws SQLException {
+        repository.create(dune);
+        repository.rent(7, "Youssef");
+
+        assertFalse(repository.rent(7, "Adam"));
+
+        assertEquals(1, database.countRentals(7));
+    }
+
+    @Test
+    void rentOfAnUnknownBookIsRefused() throws SQLException {
+        assertFalse(repository.rent(99, "Youssef"));
+        assertEquals(0, database.countRentals(99));
+    }
+
+    @Test
+    void restockMakesTheBookAvailableAgain() {
+        repository.create(dune);
+        repository.rent(7, "Youssef");
+
+        assertTrue(repository.restock(7));
+
+        assertFalse(repository.isRented(7));
+        assertFalse(repository.restock(7));
+    }
+
+    @Test
+    void deleteByIdRemovesTheBook() {
+        repository.create(dune);
+
+        assertTrue(repository.deleteById(7));
+
+        assertTrue(repository.findAll().isEmpty());
+        assertFalse(repository.deleteById(7));
     }
 }

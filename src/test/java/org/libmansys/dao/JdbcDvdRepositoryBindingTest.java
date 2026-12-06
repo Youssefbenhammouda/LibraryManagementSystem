@@ -19,7 +19,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class JdbcDvdRepositoryTest {
+class JdbcDvdRepositoryBindingTest {
 
     @Mock ConnectionProvider connections;
     @Mock Connection connection;
