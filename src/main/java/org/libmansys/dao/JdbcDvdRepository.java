@@ -38,7 +38,7 @@ public class JdbcDvdRepository extends AbstractJdbcItemRepository<DVD> {
         statement.setString(1, dvd.getItemName());
         statement.setInt(2, dvd.getItemID());
         statement.setDouble(3, dvd.getItemCost());
-        statement.setString(4, dvd.getMaker());
+        statement.setString(4, dvd.getDirector());
         statement.setDate(5, new java.sql.Date(dvd.getYear().getTime()));
         statement.setString(6, dvd.getGenre());
     }

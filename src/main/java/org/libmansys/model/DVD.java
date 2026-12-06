@@ -15,11 +15,11 @@ public class DVD extends Item {
         return director;
     }
 
-    public String getArtist() {
+    public String getDirector() {
         return director;
     }
 
-    public void setArtist(String artist) {
-        this.director = artist;
+    public void setDirector(String director) {
+        this.director = director;
     }
 }

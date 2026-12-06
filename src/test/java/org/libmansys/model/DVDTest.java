@@ -24,9 +24,9 @@ class DVDTest {
     }
 
     @Test
-    void getArtistReturnsTheDirector() {
+    void getDirectorReturnsTheDirector() {
         DVD dvd = new DVD("Inception", 3, 15.0, "Christopher Nolan", new Date(0), "Thriller");
 
-        assertEquals("Christopher Nolan", dvd.getArtist());
+        assertEquals("Christopher Nolan", dvd.getDirector());
     }
 }
