@@ -1,36 +1,78 @@
 # Library Management System
 
-A simple CRUD project I designed to learn JDBC and Swing in Java 21
+[![build](https://github.com/Youssefbenhammouda/LibraryManagementSystem/actions/workflows/build.yml/badge.svg)](https://github.com/Youssefbenhammouda/LibraryManagementSystem/actions/workflows/build.yml)
 
-## Table of Contents
+## Overview
 
-- [Introduction](#introduction)
-- [Database setup](#database-setup)
-- [Skills](#skills)
-- [License](#license)
+A Java Swing app to manage a small library of books, CDs and DVDs: search, sort, create, update, delete, rent and restock items. The data is stored in MySQL.
 
-## Introduction
+This is a refactoring of [Andrew T. Praskala's original project](https://github.com/aprask/LibraryManagementSystem). The goal was to improve maintainability and testability without changing what the app does.
 
-The primary purpose of this project is to, as mentioned in the aforementioned description, learn JDBC and Swing. This is by no means a completed project. Much work still needs to be done. However, due to recent developments I have decided to postpone development and focus on another project.
+## Architecture
 
-## Database setup
+Each layer only uses the layer directly below it.
 
-1. Create an empty MySQL database (for example `library`).
-2. Run [src/main/resources/schema.sql](src/main/resources/schema.sql) against it. It creates the `books`, `cds`, `dvds` and `rent` tables.
-3. Copy `src/main/resources/db.properties.example` to `db.properties` in the same folder and fill in the URL, user and password. The environment variables `LIBMANSYS_DB_URL`, `LIBMANSYS_DB_USER` and `LIBMANSYS_DB_PASSWORD` can be used instead and take precedence.
+```
+Main (composition root, builds everything)
+  |
+ui       LoginMenu, LibraryMenu, MenuAction + actions, Dialogs
+  |
+service  LibraryService (one entry point to the three repositories)
+  |
+dao      ItemRepository, AbstractJdbcItemRepository, Jdbc{Book,Cd,Dvd}Repository
+  |
+model    Item, Book, CD, DVD, ItemType
+```
 
-The tests do not need MySQL: they run the same `schema.sql` against an in-memory H2 database, so `mvn verify` works on a fresh checkout.
+## Requirements
 
-## Skills
+- JDK 17
+- Maven
+- MySQL 8
 
-These are the relevant skills I acquired vis-à-vis the work I contributed.
+## Setup
 
-1. JDBC
-2. Swing
-3. SQL
-4. MySQL
-5. CRUD
+1. Create an empty MySQL database named `library`, then run `src/main/resources/schema.sql` on it. The script creates the tables `books`, `cds`, `dvds` and `rent`.
+2. Give the app the connection settings, in one of two ways:
+    - copy `src/main/resources/db.properties.example` to `src/main/resources/db.properties` and fill in your user and password (this file is git-ignored), or
+    - set the environment variables `LIBMANSYS_DB_URL`, `LIBMANSYS_DB_USER` and `LIBMANSYS_DB_PASSWORD`. They take precedence over the file.
+
+If no setting is found, the app stops at startup and tells you which one is missing.
+
+## Build and test
+
+```
+mvn verify
+```
+
+## Run
+
+```
+mvn package
+java -jar target/LibraryManagementSystem-1.0-SNAPSHOT.jar
+```
+
+The login window asks for a password (`root` for now, it is set in `Main`).
+
+## Project structure
+
+```
+src/main/java/org/libmansys
+  Main.java
+  model/     items and ItemType
+  dao/       repository interfaces and JDBC implementations
+  service/   LibraryService
+  ui/        windows, dialogs and menu actions
+src/main/resources   schema.sql, db.properties.example
+src/test/java        unit tests (fakes, stubs, mocks) and H2 integration tests
+.github/workflows    GitHub Actions build
+```
+
+## Team
+
+- Adam Ibourg El Idrissi
+- Youssef Benhammouda
 
 ## License
 
-This project is licensed under the [MIT License] - see the [LICENSE.md](LICENSE.md) file for details
+MIT, see the [LICENSE.md](LICENSE.md) file. The original code is by Andrew T. Praskala.
