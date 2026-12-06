@@ -269,7 +269,7 @@ public class DVDDAO implements ReadCommands<DVD>, DeleteCommands<DVD>, WriteComm
         if (item instanceof DVD) {
             try(PreparedStatement preparedStatement = connection.prepareStatement("UPDATE dvds SET author = ? WHERE id = ?"))
             {
-                String message = "Given " + ((DVD) item).getArtist() + ", what director's name would you like to substitute?";
+                String message = "Given " + ((DVD) item).getDirector() + ", what director's name would you like to substitute?";
                 String updatedAuthorName = JOptionPane.showInputDialog(message);
                 preparedStatement.setString(1,updatedAuthorName);
                 preparedStatement.setInt(2,ID);
