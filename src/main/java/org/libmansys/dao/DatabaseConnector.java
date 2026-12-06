@@ -15,13 +15,4 @@ public class DatabaseConnector implements ConnectionProvider {
     public Connection getConnection() throws SQLException {
         return DriverManager.getConnection(config.url(), config.user(), config.password());
     }
-
-    /** Used by the legacy DAO classes until they are replaced. */
-    public static Connection connect() {
-        try {
-            return new DatabaseConnector(DatabaseConfig.getInstance()).getConnection();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
 }
